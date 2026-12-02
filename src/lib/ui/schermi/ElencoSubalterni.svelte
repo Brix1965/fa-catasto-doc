@@ -3,11 +3,12 @@
 <script lang="ts">
   /**
    * Elenco subalterni: Aggiorna (dalle unità del documento: descrizione dalla destinazione d'uso del 1N/2N),
-   * Importa (da un elenco esterno), Inserisci/Modifica/Elimina, corpi di fabbrica (obbligatori in accatastamento).
+   * Importa (da un elenco esterno), elenco da testo (copia-incolla di Sister, txt, csv), Inserisci/Modifica/Elimina, corpi di fabbrica (obbligatori in accatastamento).
    */
   import type { ElencoSubalterno, Pratica } from '$lib/core/model';
   import { DESCRIZIONE_CATEGORIA } from '$lib/core/regole-docfa';
   import { leggiElencoSubalterni } from '$lib/core/decompile';
+  import { leggiElencoDaTesto } from '$lib/core/elenco-testo';
   import { motiviElaboratoObbligatorio } from '$lib/stato/validazione';
   import { importaPdfDocfa } from '$lib/core/pdf/importa';
   import { scegliFile, leggiFile, conferma } from '$lib/piattaforma';
@@ -63,6 +64,28 @@
       errore = e instanceof Error ? e.message : String(e);
     }
   }
+  // elenco da testo: copia-incolla dell'«Elenco Immobili» di Sister oppure file .txt/.csv
+  let testoAperto = $state(false);
+  let testo = $state('');
+  const daTesto = $derived(testoAperto && ep ? leggiElencoDaTesto(testo, ep.identificativo) : []);
+  const nuoviDaTesto = $derived(ep ? daTesto.filter((r) => !ep.subalterni.some((x) => stesso(x, r.identificativo))) : []);
+  async function caricaTesto(): Promise<void> {
+    errore = '';
+    const f = await scegliFile('Scegli il file di testo con l\'elenco (txt, csv)', [{ nome: 'File di testo', estensioni: ['txt', 'TXT', 'csv', 'CSV', 'tsv'] }]);
+    if (!f) return;
+    try {
+      const dati = await leggiFile(f);
+      // UTF-8, altrimenti Windows-1252 (file salvati da Excel)
+      try { testo = new TextDecoder('utf-8', { fatal: true }).decode(dati); } catch { testo = new TextDecoder('windows-1252').decode(dati); }
+    } catch (e) {
+      errore = e instanceof Error ? e.message : String(e);
+    }
+  }
+  function aggiungiDaTesto(): void {
+    if (!ep || !nuoviDaTesto.length) return;
+    ep.subalterni = [...ep.subalterni, ...nuoviDaTesto].sort((a, b) => Number(a.identificativo.subalterno ?? 0) - Number(b.identificativo.subalterno ?? 0));
+    testo = ''; testoAperto = false; sel = -1;
+  }
   function inserisci(): void {
     if (!ep) return;
     ep.subalterni.push({ identificativo: { sezione: ep.identificativo.sezione, foglio: ep.identificativo.foglio, numero: ep.identificativo.numero, subalterno: '' }, piani: [], descrizione: '', flagInserimento: 1, tipo: 'U', entita: [] });
@@ -100,10 +123,26 @@
     {#snippet azioni()}
       <button class="btn btn-piccolo" type="button" onclick={aggiorna}><Icona nome="ricarica" /> Aggiorna</button>
       <button class="btn btn-piccolo" type="button" onclick={importa}><Icona nome="importa" /> Importa</button>
+      <button class="btn btn-piccolo" type="button" onclick={() => (testoAperto = !testoAperto)}><Icona nome="importa" /> Incolla da Sister o da file di testo</button>
       <button class="btn btn-piccolo btn-primario" type="button" onclick={inserisci}><Icona nome="piu" /> Inserisci</button>
       <button class="btn btn-piccolo btn-pericolo" type="button" disabled={!ep.subalterni.length} onclick={async () => { if (await conferma("Eliminare tutte le righe dell'elenco subalterni?")) ep.subalterni = []; }}><Icona nome="cestino" /> Elimina tutto</button>
     {/snippet}
     {#if errore}<p class="mb-3 text-sm text-red-600">{errore}</p>{/if}
+    {#if testoAperto}
+      <div class="mb-4 rounded-md border border-line bg-surface-2 p-3">
+        <p class="text-sm font-medium">Elenco da testo</p>
+        <p class="mt-0.5 text-xs text-fg-muted">Incolla qui sotto l'«Elenco Immobili» copiato da Sister (ricerca della particella senza subalterno), oppure carica un file .txt o .csv. Una riga per subalterno: foglio, particella, subalterno, indirizzo, categoria; separatori tabulazione, «;» o «,».</p>
+        <textarea class="campo mt-2 h-40 w-full font-mono text-xs" bind:value={testo} placeholder="6	1160	1	VIA IV NOVEMBRE n. 11 Piano S1 - T		A02	03	4,5 vani"></textarea>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+          <button class="btn btn-piccolo" type="button" onclick={caricaTesto}><Icona nome="importa" /> Carica file di testo</button>
+          <button class="btn btn-piccolo btn-primario" type="button" disabled={!nuoviDaTesto.length} onclick={aggiungiDaTesto}><Icona nome="piu" /> Aggiungi all'elenco</button>
+          <button class="btn btn-piccolo" type="button" onclick={() => { testoAperto = false; testo = ''; }}>Annulla</button>
+          {#if testo.trim()}
+            <span class="text-xs text-fg-muted">{daTesto.length} {daTesto.length === 1 ? 'subalterno riconosciuto' : 'subalterni riconosciuti'}{daTesto.length !== nuoviDaTesto.length ? `, ${daTesto.length - nuoviDaTesto.length} già in elenco` : ''}{daTesto.length ? `: sub ${daTesto.slice(0, 12).map((r) => r.identificativo.subalterno).join(', ')}${daTesto.length > 12 ? '…' : ''}` : ''}</span>
+          {/if}
+        </div>
+      </div>
+    {/if}
     <table class="w-full text-sm">
       <thead><tr class="text-left text-xs text-fg-muted"><th class="py-1 font-medium">Sub.</th><th class="font-medium">Tipo</th><th class="font-medium">Ubicazione</th><th class="font-medium">Descrizione</th><th class="font-medium">Corpi</th><th></th></tr></thead>
       <tbody>
