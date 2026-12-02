@@ -38,7 +38,8 @@ export function righe(data: Uint8Array | undefined | null, lunghezza: number): s
   let s = '';
   for (let i = 0; i < data.length; i++) s += String.fromCharCode(data[i]);
   const d = s.split('\r\n');
-  if (d.length && d[d.length - 1] === '') d.pop();
+  // tutte le righe vuote in fondo (Nclrnv3.dat di Rimini ne ha una in più: il controllo di compatibilità dava errore 18)
+  while (d.length && d[d.length - 1].trim() === '') d.pop();
   return d.map((x) => x.slice(0, lunghezza).padEnd(lunghezza, ' '));
 }
 
