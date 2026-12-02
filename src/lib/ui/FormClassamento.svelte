@@ -40,6 +40,12 @@
   /** per D ed E la rendita è quella del modello 2N parte I (Va × saggio) */
   const rendita2N = $derived(gruppoDE && unita.mod2N ? leggiStima(unita.mod2N).rendita || null : null);
 
+  /** comune a zona unica (nelle tariffe la zona è vuota): la zona è «U», proposta dal programma */
+  const zonaUnica = $derived(opzioni.zone.length === 1 && !opzioni.zone[0].trim());
+  $effect(() => {
+    if (zonaUnica && !gruppoF && richiesto === 'completo' && !classamento.zonaCensuaria.trim()) classamento.zonaCensuaria = 'U';
+  });
+
   $effect(() => {
     if (renditaCalcolata !== null && classamento.rendita !== renditaCalcolata) classamento.rendita = renditaCalcolata;
     if (rendita2N !== null && classamento.rendita !== rendita2N) classamento.rendita = rendita2N;
@@ -62,9 +68,9 @@
   <p class="text-sm text-fg-muted">Per questa unità i dati del classamento non vanno indicati (causale {unita.partitaSpeciale === 'A' ? 'bene comune non censibile' : 'del documento'}).</p>
 {:else}
   <div class="grid gap-4 {compatto ? 'grid-cols-2 sm:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-6'}">
-    <Campo etichetta="Zona censuaria" obbligatorio={richiesto === 'completo' && !gruppoF || !!pratica.tipiVariazione.DET} aiuto="U se unica">
+    <Campo etichetta="Zona censuaria" obbligatorio={richiesto === 'completo' && !gruppoF || !!pratica.tipiVariazione.DET} aiuto={zonaUnica ? 'comune a zona unica: U' : 'U se unica'}>
       <input type="text" class="campo uppercase" maxlength="3" list={`zone-${uid}`} bind:value={classamento.zonaCensuaria} disabled={gruppoF && !pratica.tipiVariazione.DET} />
-      <datalist id={`zone-${uid}`}>{#each opzioni.zone as z (z)}<option value={z.replace(/^0+(?=\d)/, '')}></option>{/each}<option value="U"></option></datalist>
+      <datalist id={`zone-${uid}`}>{#each opzioni.zone.filter((z) => z.trim()) as z (z)}<option value={z.replace(/^0+(?=\d)/, '')}></option>{/each}<option value="U"></option></datalist>
     </Campo>
     <Campo etichetta="Categoria" classe="sm:col-span-2" obbligatorio>
       <select class="campo" value={cat} onchange={(e) => categoria(e.currentTarget.value)}>

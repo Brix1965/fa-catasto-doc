@@ -241,6 +241,20 @@ export function allineaZona(z: string | undefined): string {
   const t = (z ?? '').trim();
   return /^\d{1,3}$/.test(t) ? t.padStart(3, '0') : t;
 }
+/**
+ * Zona censuaria come chiave dell'archivio delle tariffe: nei comuni a zona unica il documento porta «U» e le tariffe
+ * hanno la zona vuota (tre spazi) — è la conversione che fa Docfa nel classamento automatico (NZCT02: «U  » → «   »).
+ */
+export function zonaTariffe(z: string | undefined): string {
+  const t = (z ?? '').trim().toUpperCase();
+  return t === '' || t === 'U' ? '   ' : /^\d{1,3}$/.test(t) ? t.padStart(3, '0') : t.padEnd(3, ' ');
+}
+/** Zona da usare per un comune: quella indicata o, se è «U»/vuota e il comune ha una sola zona in tariffa, quella. */
+export function zonaDelComune(z: string | undefined, zoneInTariffa: string[]): string {
+  const k = zonaTariffe(z);
+  if (k === '   ' && zoneInTariffa.length === 1) return zoneInTariffa[0];
+  return k;
+}
 export function allineaClasse(c: string | undefined): string {
   const t = (c ?? '').trim();
   return /^\d{1,2}$/.test(t) ? t.padStart(2, '0') : t;
