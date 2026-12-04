@@ -148,8 +148,25 @@ export async function eliminaFile(percorso: string): Promise<void> {
 }
 
 /** Apre un file con il programma di sistema (nel browser: nuova scheda con il contenuto). */
+/**
+ * Su Linux l'apertura passa dal comando `apri_esterno` dell'app (xdg-open con l'ambiente ripulito dalle variabili
+ * dell'AppImage: con il plugin «opener» da AppImage i pulsanti «Apri il PDF» e «Apri la cartella» non facevano nulla).
+ * Sugli altri sistemi il comando risponde «non-linux» e si usa il plugin. Restituisce true se ha aperto.
+ */
+async function apriEsterno(destinazione: string): Promise<boolean> {
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    await invoke('apri_esterno', { destinazione });
+    return true;
+  } catch (e) {
+    if (String(e).includes('non-linux')) return false;
+    throw new Error(`Non riesco ad aprire «${destinazione}»: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
 export async function apriFile(percorso: string): Promise<void> {
   if (inTauri()) {
+    if (await apriEsterno(percorso)) return;
     const { openPath } = await import('@tauri-apps/plugin-opener');
     await openPath(percorso);
     return;
@@ -165,6 +182,7 @@ export async function apriFile(percorso: string): Promise<void> {
 /** Apre un indirizzo web nel browser predefinito. */
 export async function apriUrl(url: string): Promise<void> {
   if (inTauri()) {
+    if (await apriEsterno(url)) return;
     const { openUrl } = await import('@tauri-apps/plugin-opener');
     await openUrl(url);
     return;

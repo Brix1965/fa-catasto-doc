@@ -20,6 +20,11 @@
   let inCorso = $state(false);
   let risultato = $state<{ percorso: string; avvisi: string[]; byte: number; immagini: number } | null>(null);
   let errore = $state<string | null>(null);
+  /** apre il PDF o la cartella con il programma del sistema; se non riesce lo dice, invece di non fare nulla */
+  async function apri(percorso: string): Promise<void> {
+    errore = null;
+    try { await apriFile(percorso); } catch (e) { errore = e instanceof Error ? e.message : String(e); }
+  }
   const nomePdf = $derived(`NC${pratica.tipoDocumento === 'accatastamento' ? 'A' : 'V'}${String(pratica.progressivo).padStart(3, '0')}.PDF`);
 
   const NOMI_SEZIONI = $derived(titoli as Record<SezionePratica, string>);
@@ -118,9 +123,9 @@
         </p>
         <Avvisi avvisi={risultato.avvisi} />
         <div class="flex gap-2">
-          <button type="button" class="btn" onclick={() => apriFile(risultato!.percorso)}><Icona nome="apri" /> Apri il PDF</button>
+          <button type="button" class="btn" onclick={() => apri(risultato!.percorso)}><Icona nome="apri" /> Apri il PDF</button>
           {#if statoPratica.cartella}
-            <button type="button" class="btn" onclick={() => apriFile(statoPratica.cartella!)}><Icona nome="cartella" /> Apri la cartella</button>
+            <button type="button" class="btn" onclick={() => apri(statoPratica.cartella!)}><Icona nome="cartella" /> Apri la cartella</button>
           {/if}
         </div>
       </div>
