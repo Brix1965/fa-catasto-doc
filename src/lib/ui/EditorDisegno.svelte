@@ -32,8 +32,8 @@
   const COLORE_VANO: Record<string, string> = { principale: '#e11d48', bagno: '#2563eb', diretto: '#f59e0b', verificare: '#f59e0b', indiretto: '#16a34a', escluso: '#9ca3af' };
   // tipi di linea: continua, tratteggiata, tratto e punto (confine); nella planimetria con misure uniformi
   const stile = (e: Entita): StileLinea => stileLinea(e.tipoLinea, tipiLinea);
-  const NOME_STILE: Record<StileLinea, string> = { continua: 'CONTINUOUS', tratteggio: 'TRATTEGGIO', trattopunto: 'TRATTOPUNTO' };
-  const TRATTI_SCHERMO: Record<StileLinea, string | undefined> = { continua: undefined, tratteggio: '6 4', trattopunto: '14 4 2 4' };
+  const NOME_STILE: Record<StileLinea, string> = { continua: 'CONTINUOUS', tratteggio: 'TRATTEGGIO', puntini: 'PUNTINI', trattopunto: 'TRATTOPUNTO' };
+  const TRATTI_SCHERMO: Record<StileLinea, string | undefined> = { continua: undefined, tratteggio: '6 4', puntini: '1.5 4', trattopunto: '14 4 2 4' };
 
   // ---- dati del disegno
   let entita = $state<Entita[]>([]);
@@ -617,7 +617,7 @@
           {#if strumento === 'linea'}
             <section class="space-y-1.5">
               <h3 class="text-xs font-semibold text-fg-muted">Nuove linee</h3>
-              <label class="flex items-center gap-2">Linea <select class="campo campo-piccolo w-auto" bind:value={nuovoStile}><option value="continua">continua</option><option value="tratteggio">tratteggiata (porta, altezza diversa)</option><option value="trattopunto">tratto e punto (confine)</option></select></label>
+              <label class="flex items-center gap-2">Linea <select class="campo campo-piccolo w-auto" bind:value={nuovoStile}><option value="continua">continua</option><option value="tratteggio">tratteggiata (porta, altezza diversa)</option><option value="puntini">a puntini</option><option value="trattopunto">tratto e punto (confine)</option></select></label>
               <label class="flex items-center gap-2"><input type="checkbox" class="check" bind:checked={nuovaMuro} /> muro sezionato (spessore {fmt(spessoreMuro, 3)})</label>
             </section>
           {:else if strumento === 'poligono'}
@@ -636,7 +636,7 @@
                 <label class="flex items-center gap-2 text-xs">Altezza <input type="number" step="0.05" min="0.05" class="campo campo-piccolo w-24" value={entSel.altezza} onchange={(e) => { const v = Number(e.currentTarget.value); if (v > 0) cambiaEnt((x) => { if (x.tipo === 'testo') x.altezza = v; }); }} /> m</label>
                 <p class="text-xs text-fg-muted">Nomi riconosciuti: camera, soggiorno, cucina, bagno, wc, ingresso, corridoio, disimpegno, rip., cantina, soffitta… Altezze: h270.</p>
               {:else}
-                <label class="flex items-center gap-2">Linea <select class="campo campo-piccolo w-auto" value={stile(entSel)} onchange={(e) => { const v = e.currentTarget.value as StileLinea; if (v !== stile(entSel)) cambiaEnt((x) => (x.tipoLinea = NOME_STILE[v])); }}><option value="continua">continua</option><option value="tratteggio">tratteggiata</option><option value="trattopunto">tratto e punto (confine)</option></select></label>
+                <label class="flex items-center gap-2">Linea <select class="campo campo-piccolo w-auto" value={stile(entSel)} onchange={(e) => { const v = e.currentTarget.value as StileLinea; if (v !== stile(entSel)) cambiaEnt((x) => (x.tipoLinea = NOME_STILE[v])); }}><option value="continua">continua</option><option value="tratteggio">tratteggiata</option><option value="puntini">a puntini</option><option value="trattopunto">tratto e punto (confine)</option></select></label>
                 {#if entSel.tipo === 'linea' || entSel.tipo === 'polilinea'}
                   <label class="flex items-center gap-2"><input type="checkbox" class="check" checked={entSel.spessore > 0} onchange={(e) => { const v = e.currentTarget.checked; cambiaEnt((x) => (x.spessore = v ? spessoreMuro : 0)); }} /> muro sezionato (spessore)</label>
                 {/if}

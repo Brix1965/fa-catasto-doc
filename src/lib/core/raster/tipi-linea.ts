@@ -6,22 +6,26 @@
  *
  * - continua: CONTINUOUS e simili;
  * - tratteggio: qualunque linea a tratti (NASCOSTA, HIDDEN, DASHED, TRATTEGGIATA…) → tratti di 1,5 mm, spazi di 0,75 mm;
- * - tratto e punto: linee con punti o tratti di lunghezza diversa (DASHDOT, TRATTOPUNTO, CENTER…), usate per il
+ * - puntini: linee fatte solo di punti (DOT, PUNTINATA, ISO07…) → punti di 0,25 mm ogni 1 mm;
+ * - tratto e punto: linee con punti e tratti, o tratti di lunghezza diversa (DASHDOT, TRATTOPUNTO, CENTER…), usate per il
  *   confine del fabbricato o del lotto → tratti di 5 mm, spazi di 1,5 mm, punto di 0,3 mm.
  *
  * Le misure sono sul foglio, quindi restano leggibili a 1:100, 1:200 o 1:500. Prima ogni linea si disegnava
  * continua; Docfa usa lo schema del DXF così com'è, e uno schema pensato per i millimetri (HIDDEN, tratti di
  * 6,35 unità) in un disegno in metri diventa una linea continua.
  */
-export type StileLinea = 'continua' | 'tratteggio' | 'trattopunto';
+export type StileLinea = 'continua' | 'tratteggio' | 'puntini' | 'trattopunto';
 
 export const CONTINUE = new Set(['', 'CONTINUOUS', 'CONTINUA', 'BYLAYER', 'BYBLOCK']);
 
 const RE_TRATTOPUNTO = /PUNTO|DOT|CENTER|CENTRO|ASSE|PHANTOM|DIVIDE|BORDER|CONFINE|MIST/;
+/** nomi delle linee a soli punti: DOT, DOT2, DOTX2, DOTTED, PUNTINI, PUNTINATA, PUNTEGGIATA, PUNTI, ACAD_ISO07W100 */
+const RE_PUNTINI = /^(DOT(TED)?(X?\d+)?|PUNTIN[A-Z]*|PUNTEGGIAT[A-Z]*|PUNTI|PUNTO|ACAD_ISO07W100)([ _-]?X?\d+)?$/;
 
 /** Schemi sul foglio in millimetri: tratto (> 0) e spazio (< 0), alternati, iniziando con un tratto. */
 export const SCHEMA_MM: Record<Exclude<StileLinea, 'continua'>, number[]> = {
   tratteggio: [1.5, -0.75],
+  puntini: [0.25, -0.75],
   trattopunto: [5, -1.5, 0.3, -1.5],
 };
 
@@ -36,11 +40,14 @@ export function stileLinea(nome: string | undefined, schemi?: Record<string, num
   if (s && s.length) {
     if (!s.some((x) => x < 0)) return 'continua';
     const tratti = s.filter((x) => x >= 0);
+    // solo punti (lunghezza 0), o trattini minuscoli rispetto agli spazi (i «punti» di alcuni programmi): puntini
+    const spazioMin = Math.min(...s.filter((x) => x < 0).map((x) => -x));
+    if (tratti.length && Math.max(...tratti) <= 0.2 * spazioMin) return 'puntini';
     if (tratti.some((x) => x === 0)) return 'trattopunto';
     if (tratti.length >= 2 && Math.min(...tratti) < 0.5 * Math.max(...tratti)) return 'trattopunto';
     return 'tratteggio';
   }
-  return RE_TRATTOPUNTO.test(n) ? 'trattopunto' : 'tratteggio';
+  return RE_PUNTINI.test(n) ? 'puntini' : RE_TRATTOPUNTO.test(n) ? 'trattopunto' : 'tratteggio';
 }
 
 type P = [number, number];

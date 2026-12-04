@@ -146,6 +146,7 @@ function spessorePx(spessoreM: number, pxPerM: number): number {
 const PX_PER_MM = 200 / 25.4;
 const SCHEMA_PX = {
   tratteggio: SCHEMA_MM.tratteggio.map((x) => x * PX_PER_MM),
+  puntini: SCHEMA_MM.puntini.map((x) => x * PX_PER_MM),
   trattopunto: SCHEMA_MM.trattopunto.map((x) => x * PX_PER_MM),
 };
 

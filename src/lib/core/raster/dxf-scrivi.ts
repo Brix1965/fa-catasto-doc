@@ -65,7 +65,8 @@ export function scriviDxf(d: DisegnoDxf): string {
     else {
       // schema originale se c'è, altrimenti uno standard secondo lo stile (tratteggio o tratto e punto, in metri a 1:200)
       const orig = d.tipiLinea?.[t];
-      const el = orig && orig.length ? orig : stileLinea(t) === 'trattopunto' ? [1, -0.25, 0, -0.25] : [0.3, -0.15];
+      const st = stileLinea(t);
+      const el = orig && orig.length ? orig : st === 'trattopunto' ? [1, -0.25, 0, -0.25] : st === 'puntini' ? [0, -0.2] : [0.3, -0.15];
       g(3, el.some((x) => x === 0) ? '__ . __ .' : '__ __ __'); g(72, 65); g(73, el.length); g(40, el.reduce((a, x) => a + Math.abs(x), 0));
       for (const x of el) g(49, x);
     }

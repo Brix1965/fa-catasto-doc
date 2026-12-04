@@ -22,6 +22,19 @@ describe('tipi di linea', () => {
     expect(stileLinea('TRATTEGGIO')).toBe('tratteggio');
   });
 
+  it('puntini: linee a soli punti, distinte dal tratto e punto', () => {
+    const schemi = { DOT: [0, -6.35], PUNTINATA: [0, -0.1], MINUSCOLI: [0.01, -0.2], DASHDOT: [0.5, -0.25, 0, -0.25], DIVIDE: [12.7, -6.35, 0, -6.35, 0, -6.35] };
+    expect(stileLinea('DOT', schemi)).toBe('puntini');
+    expect(stileLinea('PUNTINATA', schemi)).toBe('puntini');
+    expect(stileLinea('MINUSCOLI', schemi)).toBe('puntini');
+    expect(stileLinea('DASHDOT', schemi)).toBe('trattopunto');
+    expect(stileLinea('DIVIDE', schemi)).toBe('trattopunto');
+    // senza tabella: dal nome
+    for (const n of ['DOT', 'DOT2', 'DOTX2', 'DOTTED', 'PUNTINI', 'PUNTINATA', 'PUNTEGGIATA', 'ACAD_ISO07W100']) expect(stileLinea(n), n).toBe('puntini');
+    for (const n of ['DASHDOT', 'TRATTOPUNTO', 'PUNTO-LINEA', 'LINEA-PUNTO', 'CENTER']) expect(stileLinea(n), n).toBe('trattopunto');
+    for (const n of ['HIDDEN', 'DASHED', 'NASCOSTA']) expect(stileLinea(n), n).toBe('tratteggio');
+  });
+
   it('il percorso aperto comincia e finisce con un tratto pieno', () => {
     const s = [12, -6];
     const t = tratteggiaPercorso([[0, 0], [100, 0]], false, s);
