@@ -419,6 +419,10 @@ export function controllaPratica(p: Pratica): EsitoControlli {
       // le accentate diventano lettera + apostrofo: il testo può superare i 600 caratteri del record anche se il campo li rispetta
       const oss = m.osservazioni?.trim() ? testoDocfa(unaRiga(m.osservazioni)).trim().length : 0;
       if (oss > 600) avv('modelli', `${nome}: 1N parte II, osservazioni di ${oss} caratteri dopo la conversione delle accentate: oltre 600 il testo viene tagliato`, undefined, i);
+      if (['camere', 'cucina', 'accessori'].some((g) => m.pavimenti?.[`${g}_altro`]) && !m.pavAltroDescrizione?.trim())
+        err('modelli', `${nome}: 1N parte II, quadro E1: barrato «altro» tipo di pavimentazione, scriverne la descrizione`, 'W1004', i);
+      if ((m.infissi?.ingresso_altro || m.infissi?.interne_altro) && !m.infissiAltroDescrizione?.trim())
+        err('modelli', `${nome}: 1N parte II, quadro E2: barrato «altro» tipo di infissi, scriverne la descrizione`, undefined, i);
       if (m.dotazioni.altro && !m.dotazioniAltre?.trim()) err('modelli', `${nome}: 1N parte II, quadro D: descrivere l'altra dotazione`, undefined, i);
       if (/^C/.test(cat) && !m.gruppoC) err('modelli', `${nome}: categoria del gruppo C: compilare i locali del quadro C`, 'G0013', i);
       // dichiarato e calcolato: il quadro C confrontato con i vani confermati dal disegno, e la consistenza del
@@ -450,6 +454,10 @@ export function controllaPratica(p: Pratica): EsitoControlli {
   const note = p.annotazioni ?? '';
   // l'help indica 380 caratteri; il record ne contiene 385 (68 + 317) e Docfa li accetta (NCV081)
   if (note.length > 385) err('quadroD', `Le note superano i 385 caratteri (${note.length})`);
+  // W0046 (Brescia, 17/12/2026): l'elenco dei caratteri ammessi nelle note non è noto; si segnalano quelli fuori
+  // dall'insieme accettato nell'indirizzo del dichiarante (W0708), dopo la conversione delle accentate
+  const strani = [...new Set(testoDocfa(unaRiga(note)).replace(/[A-Za-z0-9 '.,/()\-]/g, ''))];
+  if (strani.length) avv('quadroD', `Note con caratteri che il controllo dell'Ufficio può rifiutare (W0046): ${strani.map((c) => `«${c}»`).join(' ')}. Meglio sostituirli con lettere, cifre o . , / - ( )`, 'W0046');
   // nel modello D stampato le note hanno 4 righe da 100 caratteri: oltre non si vedono (restano nel file dati)
   if (aCapo(note.replace(/[\r\n\t]+/g, ' ').trim(), 100).length > 4) avv('quadroD', 'Le note occupano più di 4 righe: nel modello D stampato le ultime parole non compaiono. Accorciare il testo');
   if (acc) {
@@ -518,7 +526,9 @@ export function controllaPratica(p: Pratica): EsitoControlli {
   const ep = p.elaboratoPlanimetrico;
   const unicaSuParticella = p.unita.filter((u) => u.operazione !== 'S').length === 1;
   const motiviEp = motiviElaboratoObbligatorio(p);
-  if (!ep && motiviEp.length) err('elenco', `Elaborato planimetrico ed elenco subalterni obbligatori in questo documento: ${motiviEp.join('; ')}`);
+  // solo avviso (issue di filippof88): Docfa non lo blocca (nei suoi diagnostici non c'è un errore per l'elaborato
+  // mancante, solo G0204/G0213 quando c'è l'elenco), e se in atti non esiste l'Ufficio può non chiederlo
+  if (!ep && motiviEp.length) avv('elenco', `Elaborato planimetrico ed elenco subalterni di norma richiesti (${motiviEp.join('; ')}): se in atti non esiste e l'Ufficio non lo chiede si può proseguire senza`);
   if (ep) {
     if (!ep.identificativo.foglio || !ep.identificativo.numero) err('elaborati', 'Elaborato planimetrico: indicare foglio e particella');
     if (!(ep.progressivoImmagine >= 1)) err('elaborati', 'Elaborato planimetrico: numero immagine non valido');
@@ -612,6 +622,7 @@ function controlla1NParteI(p: Pratica, err: Segnala): void {
   const c = p.mod1NParteI!.recordC;
   const uno = (rec: Record<string, unknown>, prefisso: string) => Object.entries(rec).some(([k, v]) => k.startsWith(prefisso) && !k.endsWith('_descrizione') && (v === 1 || v === true));
   if (!b.anno_costruzione) err('modelli', '1N parte I, quadro B: indicare l\'anno di costruzione');
+  if (Number(b.complesso_immobiliare) === 1 && !(Number(b.numero_edifici) > 0)) err('modelli', '1N parte I, quadro C sez. 1.b: fa parte di un complesso immobiliare, indicare il numero dei fabbricati', 'W0807');
   if (![1, 2, 3].includes(Number(b.posizione_fabbricato))) err('modelli', '1N parte I, quadro C sez. 1.a: indicare la posizione rispetto ai fabbricati circostanti (isolato, contiguo, a schiera)', 'W0806');
   if (!['n_abitazioni', 'n_negozi', 'n_laboratori', 'n_magazzini', 'n_uffici', 'n_box', 'n_autorimesse', 'n_impianti_sportivi', 'n_uiu_cat_b'].some((k) => Number(b[k]) > 0))
     err('modelli', '1N parte I, quadro C sez. 2: indicare la destinazione e il numero di u.i. del fabbricato (almeno una)');

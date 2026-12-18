@@ -102,7 +102,7 @@
 {#snippet stato()}
   {#if motivi.length}
     <p class="mb-3 flex items-start gap-2 rounded-md border border-fuchsia-200 bg-fuchsia-50 px-3 py-2 text-sm text-fuchsia-900 dark:border-fuchsia-900 dark:bg-fuchsia-950/40 dark:text-fuchsia-100">
-      <Icona nome="info" classe="mt-0.5 size-4 shrink-0" /> <span><strong>Obbligatorio in questo documento</strong> (con l'elaborato planimetrico): {motivi.join('; ')}.</span>
+      <Icona nome="info" classe="mt-0.5 size-4 shrink-0" /> <span><strong>Di norma richiesto in questo documento</strong> (con l'elaborato planimetrico): {motivi.join('; ')}. Se in atti l'elaborato non esiste e l'Ufficio non lo chiede, si può proseguire senza.</span>
     </p>
   {:else}
     <p class="mb-3 flex items-start gap-2 rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-fg-muted">

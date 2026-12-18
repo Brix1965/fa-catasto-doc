@@ -76,7 +76,7 @@
     {/if}
   </div>
 
-  <Sezione titolo="Elaborato planimetrico" descrizione={motiviEp.length ? `Obbligatorio in questo documento: ${motiviEp.join('; ')}.` : "Non obbligatorio in questo documento (lo diventa con due o più unità costituite, unità in categoria F o beni comuni non censibili); si può allegare comunque."}>
+  <Sezione titolo="Elaborato planimetrico" descrizione={motiviEp.length ? `Di norma richiesto in questo documento: ${motiviEp.join('; ')}. Se in atti non esiste e l'Ufficio non lo chiede, si può proseguire senza.` : "Non obbligatorio in questo documento (lo diventa con due o più unità costituite, unità in categoria F o beni comuni non censibili); si può allegare comunque."}>
     {#snippet azioni()}
       {#if pratica.elaboratoPlanimetrico}
         <button type="button" class="btn btn-piccolo btn-pericolo" onclick={async () => { if (await conferma("Rimuovere l'elaborato planimetrico e l'elenco subalterni?")) pratica.elaboratoPlanimetrico = undefined; }}><Icona nome="cestino" /> Rimuovi</button>

@@ -359,7 +359,9 @@ export function compilaDocumento(p: Pratica): Compilato {
     const rC = new FixedRecord('C').key(prog, 'P', 1, 0, md0);
     // anno di costruzione anteriore al 1942: Docfa scrive 1900 (W0816 altrimenti)
     const annoB = Number(p.mod1NParteI.recordB.anno_costruzione);
-    const recordB = annoB > 0 && annoB < 1942 ? { ...p.mod1NParteI.recordB, anno_costruzione: 1900 } : p.mod1NParteI.recordB;
+    // foglio e particella del Catasto Terreni e Urbano con gli zeri come nel 2N: «12» → «0012» (G0508/G0509, Brescia 17/12/2026)
+    const recordB0 = allineaIdentificativi(p.mod1NParteI.recordB);
+    const recordB = annoB > 0 && annoB < 1942 ? { ...recordB0, anno_costruzione: 1900 } : recordB0;
     riempiGenerico(rB, recordB, comune);
     // nei file di Docfa il flag "Ascensore" del fabbricato vale 1 quando il numero di ascensori è dichiarato,
     // anche se è 0 (NCV002, NCV059, NCV065): lo si imposta di conseguenza
@@ -383,7 +385,7 @@ export function compilaDocumento(p: Pratica): Compilato {
       anno_ristrutturazione: m.annoRistrutturazione ?? 0,
       categoria,
       dot_n_ascensori: m.nAscensori ?? 0, dot_altre: m.dotazioniAltre ?? '',
-      pav_altro_descrizione: '',
+      pav_altro_descrizione: testoDocfa(m.pavAltroDescrizione ?? '').toUpperCase(),
       categoria_alfabetica: categoria.charAt(0),
       codice_comune: comune,
     });
@@ -442,7 +444,7 @@ export function compilaDocumento(p: Pratica): Compilato {
     const rI = new FixedRecord('I').key(prog, 'U', n2, 1, md0);
     rI.setRaw(18, ' '.repeat(27)); // nei file reali qui c'è memoria non inizializzata: scriviamo spazi
     rI.assign({
-      infissi_altro_descrizione: '',
+      infissi_altro_descrizione: testoDocfa(m.infissiAltroDescrizione ?? '').toUpperCase(),
       destinazione_uso: m.destinazioneUso.toUpperCase(),
       categoria_appartenenza: categoria.charAt(0),
       codice_comune: comune,
@@ -535,6 +537,20 @@ export function normalizza2N(campi: Campi): Campi {
     else if (cifre && /^stima\d_corpo$/.test(id)) out[id] = t.padStart(3, '0');
     else if (cifre && id === 'servizi_igienici') out[id] = t.padStart(20, '0');
     else out[id] = testoDocfa(v).toUpperCase();
+  }
+  return out;
+}
+
+/** Solo foglio, numero e subalterno numerici con gli zeri (0012, 00214, 0003); gli altri campi restano come sono. */
+export function allineaIdentificativi(campi: Campi): Campi {
+  const out: Campi = { ...campi };
+  for (const [id, v] of Object.entries(campi)) {
+    if (typeof v !== 'string' && typeof v !== 'number') continue;
+    const t = String(v).trim();
+    if (!/^\d+$/.test(t)) { if (typeof v === 'string' && /_(foglio|numero(_2)?|subalterno)$/.test(id)) out[id] = t.toUpperCase(); continue; }
+    if (/_foglio$/.test(id)) out[id] = t.padStart(4, '0');
+    else if (/_numero(_2)?$/.test(id)) out[id] = t.padStart(5, '0');
+    else if (/_subalterno$/.test(id)) out[id] = t.padStart(4, '0');
   }
   return out;
 }

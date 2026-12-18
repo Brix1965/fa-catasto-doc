@@ -195,7 +195,9 @@ export function decompilaDocumento(ncv: Uint8Array, nmv?: Uint8Array, att?: Uint
       dotazioniAltre: rH.getTrimmed('dot_altre') || undefined,
       dotazioni: flagsFrom(rH, 'dot_', ['riscaldamento', 'acqua_calda', 'condizionamento', 'citofono', 'videocitofono', 'ascensore_esclusivo', 'ascensore', 'ascensore_servizio', 'montacarichi']),
       pavimenti: {},
+      pavAltroDescrizione: rH.getTrimmed('pav_altro_descrizione') || undefined,
       infissi: {},
+      infissiAltroDescrizione: rI?.getTrimmed('infissi_altro_descrizione') || undefined,
       destinazioneUso: rI?.getTrimmed('destinazione_uso') ?? '',
       osservazioni: rLs.map((r) => r.getTrimmed('osservazioni')).join('') || undefined,
     };

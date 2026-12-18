@@ -245,6 +245,12 @@ export function pagineD1(pratica: Pratica, compilato: Compilato, cornice: DatiCo
   R(255.118, 195, "Unita' afferenti");
   R(368.504, 195, 'n. ');
   // valori del quadro B (dal record 1)
+  // tipo mappale facoltativo in variazione: stesse posizioni del quadro A (issue #7)
+  const tmB = pratica.tipoMappale;
+  if (tmB?.numero) {
+    stampa(X(37.5), 245, String(tmB.numero), 7);
+    if (tmB.data?.aaaa) stampa(X(52), 245, dataEstesa(tmB.data.gg, tmB.data.mm, tmB.data.aaaa));
+  }
   stampa(396.85, 245, v1('derivate_ordinarie'));
   stampa(544.252, 245, v1('uiu_soppresse'));
   stampa(396.85, 240, v1('derivate_speciali'));

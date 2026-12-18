@@ -261,6 +261,13 @@
           </tbody>
         </table>
       </div>
+      {#if GRUPPI_PAV.some(([g]) => m.pavimenti[`${g}_altro`])}
+        <div class="mt-3 max-w-md">
+          <Campo etichetta="Descrizione altro tipo di pavimentazione" obbligatorio aiuto="obbligatoria se è barrata la casella «altro»">
+            <input type="text" class="campo uppercase" maxlength="15" value={m.pavAltroDescrizione ?? ''} oninput={(e) => (m.pavAltroDescrizione = e.currentTarget.value.toUpperCase() || undefined)} />
+          </Campo>
+        </div>
+      {/if}
     </div>
     <div>
       <h3 class="mb-2 text-xs font-semibold text-fg-muted">2) Tipo prevalente di infissi interni</h3>
@@ -278,6 +285,13 @@
           </tbody>
         </table>
       </div>
+      {#if m.infissi.ingresso_altro || m.infissi.interne_altro}
+        <div class="mt-3 max-w-md">
+          <Campo etichetta="Descrizione altro tipo di infissi" obbligatorio aiuto="obbligatoria se è barrata la casella «altro»">
+            <input type="text" class="campo uppercase" maxlength="15" value={m.infissiAltroDescrizione ?? ''} oninput={(e) => (m.infissiAltroDescrizione = e.currentTarget.value.toUpperCase() || undefined)} />
+          </Campo>
+        </div>
+      {/if}
     </div>
   </div>
 {:else}

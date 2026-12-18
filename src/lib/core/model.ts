@@ -372,7 +372,11 @@ export interface Mod1NParteII {
   dotazioniAltre?: string;
   dotazioni: Record<string, boolean>;
   pavimenti: Record<string, boolean>;
+  /** descrizione dell'«altro» tipo di pavimentazione (quadro E1, obbligatoria se barrato, W1004) */
+  pavAltroDescrizione?: string;
   infissi: Record<string, boolean>;
+  /** descrizione dell'«altro» tipo di infissi interni (quadro E2) */
+  infissiAltroDescrizione?: string;
   destinazioneUso: string;
   osservazioni?: string;
   /**

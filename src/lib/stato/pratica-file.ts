@@ -135,14 +135,15 @@ export function nuovaPratica(tecnico: Tecnico, tipo: TipoDocumento = 'variazione
 }
 
 export function nuovoMod1NParteI(): Mod1NParteI {
-  return { recordB: {}, recordC: {} };
+  // ascensori a 0 già proposto (issue di filippof88): il tecnico lo cambia se serve, ma non lo dimentica
+  return { recordB: {}, recordC: { n_ascensori: 0 } };
 }
 
 export function nuovoMod1NParteII(): Mod1NParteII {
   return {
     vaniPrincipaliN: 0, vaniPrincipaliSup: 0, bagniN: 0, bagniSup: 0, accessoriDirettiN: 0, accessoriDirettiSup: 0,
     superficieLorda: 0, accessoriIndirettiN: 0, accessoriIndirettiSup: 0, balconiSup: 0, terrazziCopertiSup: 0, pertinenzeScoperteSup: 0,
-    altezzaMediaCm: 0, supAltezzaInferiore230: 0, dotazioni: {}, pavimenti: {}, infissi: {}, destinazioneUso: '',
+    altezzaMediaCm: 0, supAltezzaInferiore230: 0, nAscensori: 0, dotazioni: {}, pavimenti: {}, infissi: {}, destinazioneUso: '',
   };
 }
 
